@@ -258,10 +258,9 @@ export const NewTabModal = ({ isOpen, onClose, onSubmit }: NewTabModalProps) => 
                   className="gap-1"
                 >
                   <PlusCircleIcon className="w-5 h-5" />
-                  
-                  افزودن ردیف
+                  {t('tab_bar.add_row')}
                 </Button>
-                <Button type="submit">ذخیره همه تب‌ها</Button>
+                <Button type="submit">{t('tab_bar.save_all_tabs')}</Button>
               </div>
             </form>
           </motion.div>

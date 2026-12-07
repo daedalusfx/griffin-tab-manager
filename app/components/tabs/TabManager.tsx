@@ -1,4 +1,4 @@
-import { useConveyor } from '@/app/hooks/use-conveyor'
+import { isElectronRuntime, useConveyor } from '@/app/hooks/use-conveyor'
 import { SavedChart, useChartStore } from '@/app/hooks/useChartStore'
 import { useTabStore } from '@/app/hooks/useTabStore'
 import { debounce } from 'lodash-es'
@@ -22,6 +22,7 @@ import { TabContent } from './TabContent'
 import { TrashModal } from './TrashModal'
 import { t } from 'i18next'
 import { ChartPickModal } from './ChartPickModal'
+import { NewTabModal } from './NewTabModal'
 
 // --- ثابت‌ها ---
 const BOUNDS_DEBOUNCE_MS = 350
@@ -45,6 +46,7 @@ export const TabManager = () => {
   const toggleMultiView = useTabStore((state) => state.toggleMultiView)
 
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isNewTabModalOpen, setIsNewTabModalOpen] = useState(false);
 
   // --- هوک‌های IPC ---
   // توجه: viewSetBounds حالا دو آرگومان می‌گیرد
@@ -106,47 +108,56 @@ export const TabManager = () => {
   
 
   // --- Lazy Views ---
+  const activeTabObjForView = activeTabs.find((t) => t.id === activeTabId)
+  const activeTabUrl = activeTabObjForView?.url
+  const activeTabType = activeTabObjForView?.type
+
   useEffect(() => {
+    if (!activeTabId) {
+      viewSetActive(null)
+      return
+    }
+
+    if (activeTabUrl !== undefined && activeTabType !== 'multiview' && activeTabType !== 'settings') {
+      const loadView = async () => {
+        await viewCreate(activeTabId, activeTabUrl)
+        await viewSetActive(activeTabId)
+      }
+      loadView()
+    } else {
+      viewSetActive(null)
+    }
+  }, [activeTabId, activeTabUrl, activeTabType, viewCreate, viewSetActive])
+
+  useEffect(() => {
+    if (!isElectronRuntime()) return
+
     const shouldHideMainView =
       isTrashModalOpen ||
       isChartEditorModalOpen ||
       !!colorMenuProps ||
       isBulkAddModalOpen ||
       isMultiViewOpen ||
-      isCommandPaletteOpen; 
+      isCommandPaletteOpen ||
+      isNewTabModalOpen
 
     if (shouldHideMainView || !activeTabId) {
-      viewSetActive(null);
-      return;
-    }
-
-    const currentTab = activeTabs.find((t) => t.id === activeTabId);
-
-    if (
-      currentTab && 
-      currentTab.type !== 'multiview' && 
-      currentTab.type !== 'settings'
-    ) {
-      const loadView = async () => {
-        await viewCreate(currentTab.id, currentTab.url);
-        await viewSetActive(currentTab.id);
-      };
-      loadView();
-    } else {
-      viewSetActive(null);
+      viewSetActive(null)
+    } else if (activeTabType !== 'multiview' && activeTabType !== 'settings') {
+      viewSetActive(activeTabId)
     }
   }, [
     activeTabId,
-    activeTabs,
+    activeTabType,
     isTrashModalOpen,
     isChartEditorModalOpen,
     colorMenuProps,
     isBulkAddModalOpen,
     isMultiViewOpen,
-    isCommandPaletteOpen, 
-    viewCreate,
+    isCommandPaletteOpen,
+    isNewTabModalOpen,
     viewSetActive,
-  ]);
+  ])
 
 
   // لیسنر برای کلیدهای Ctrl+K یا Cmd+K
@@ -222,6 +233,18 @@ export const TabManager = () => {
       setActiveTabId(newTab.id)
     }
     setIsSidebarOpen(false)
+  }
+
+  const handleNewTabsSubmit = async (tabs: Array<{ title: string; url: string }>) => {
+    for (let i = 0; i < tabs.length; i++) {
+      const item = tabs[i]
+      const isLast = i === tabs.length - 1
+      const newTab = createTab(item.title, item.url, isLast)
+      if (newTab) {
+        await viewCreate(newTab.id, newTab.url)
+      }
+    }
+    setIsNewTabModalOpen(false)
   }
   
   const handleDeleteTab = (tabId: string) => {
@@ -337,6 +360,7 @@ export const TabManager = () => {
           onOpenMultiView={handleOpenMultiView}
           onOpenSettings={handleOpenSettings}
           onOpenSearch={() => setIsCommandPaletteOpen(true)}
+          onOpenNewTab={() => setIsNewTabModalOpen(true)}
         />
 
         <div className="tab-content-wrapper" ref={contentWrapperRef}>
@@ -389,6 +413,12 @@ export const TabManager = () => {
         tabs={activeTabs}
         onSelect={handleSelectTabFromPalette}
         currentTabId={activeTabId || ''}
+      />
+
+      <NewTabModal
+        isOpen={isNewTabModalOpen}
+        onClose={() => setIsNewTabModalOpen(false)}
+        onSubmit={handleNewTabsSubmit}
       />
     </div>
   )

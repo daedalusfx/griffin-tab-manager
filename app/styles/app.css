@@ -4,6 +4,7 @@
 
 body {
   font-family:
+    'Vazirmatn',
     system-ui,
     -apple-system,
     Arial,
@@ -12,8 +13,6 @@ body {
   font-size: 14px;
   margin: 0;
   overflow: hidden;
-  direction: rtl; /* <-- جهت راست‌چین بر اساس فایل HTML */
-  font-family: 'Inter', sans-serif; /* <-- فونت Inter بر اساس فایل HTML */
 }
 
 html,

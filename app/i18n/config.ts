@@ -38,6 +38,21 @@ const faTranslation = {
     open_multiview: 'باز کردن داشبورد چندتایی',
     deleted_tabs: 'تب‌های حذف شده',
     settings: 'تنظیمات',
+    quick_search: 'جستجوی سریع تب یا ابزار...',
+    search_title: 'جستجوی چارت (Ctrl+K)',
+    new_tab: 'تب جدید',
+    close_tab: 'بستن تب',
+    cycle_color: 'تغییر وضعیت رنگی',
+    filter_all: 'همه',
+    filter_blue: 'آبی',
+    filter_yellow: 'زرد',
+    filter_green: 'سبز',
+    filter_red: 'قرمز',
+    filter_purple: 'بنفش',
+    filter_gray: 'خاکستری',
+    no_matching_tabs: 'تبی با این فیلتر یافت نشد.',
+    add_row: 'افزودن ردیف',
+    save_all_tabs: 'ذخیره همه تب‌ها',
   },
 
   // --- محتوای تب و داشبورد (TabContent & MultiView) ---
@@ -155,6 +170,21 @@ const resources = {
         open_multiview: 'Open Multi-View Dashboard',
         deleted_tabs: 'Deleted Tabs',
         settings: 'Settings',
+        quick_search: 'Quick search tabs or tools...',
+        search_title: 'Search Charts (Ctrl+K)',
+        new_tab: 'New Tab',
+        close_tab: 'Close Tab',
+        cycle_color: 'Cycle color status',
+        filter_all: 'All',
+        filter_blue: 'Blue',
+        filter_yellow: 'Yellow',
+        filter_green: 'Green',
+        filter_red: 'Red',
+        filter_purple: 'Purple',
+        filter_gray: 'Gray',
+        no_matching_tabs: 'No tabs match this filter.',
+        add_row: 'Add Row',
+        save_all_tabs: 'Save All Tabs',
       },
       tabs: {
         welcome: 'Welcome!',
@@ -251,6 +281,7 @@ export default i18n;
 
 declare module 'i18next' {
   interface CustomTypeOptions {
+    defaultNS: 'translation';
     resources: AppResources;
   }
 }

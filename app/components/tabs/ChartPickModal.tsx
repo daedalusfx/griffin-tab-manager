@@ -130,7 +130,9 @@ export const ChartPickModal = ({
                     return (
                       <li key={tab.id}>
                         <button
-                          ref={(el) => (itemRefs.current[index] = el)}
+                          ref={(el) => {
+                            itemRefs.current[index] = el
+                          }}
                           onClick={() => onSelect(tab.id)}
                           onMouseEnter={() => setSelectedIndex(index)}
                           className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-150 text-left ${

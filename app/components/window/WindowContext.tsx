@@ -1,10 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { Titlebar, TitlebarProps } from './Titlebar'
 import { TitlebarContextProvider } from './TitlebarContext'
-import type { ChannelReturn } from '@/lib/conveyor/schemas'
-import { useConveyor } from '@/app/hooks/use-conveyor'
+import { useConveyor, type WindowInitInfo } from '@/app/hooks/use-conveyor'
 
-type WindowInitProps = ChannelReturn<'window-init'>
+type WindowInitProps = WindowInitInfo
 
 interface WindowContextProps {
   titlebar: TitlebarProps

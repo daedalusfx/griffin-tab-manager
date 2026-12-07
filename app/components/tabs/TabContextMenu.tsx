@@ -47,7 +47,9 @@ export const TabContextMenu = ({
     >
       {/* بخش رنگ‌ها */}
       <div className="p-3 border-b border-border/50 bg-muted/30">
-        <span className="text-[10px] text-muted-foreground mb-2 block font-medium">برچسب رنگی</span>
+        <span className="text-[10px] text-muted-foreground mb-2 block font-medium">
+          {t('context_menu.color_label')}
+        </span>
         <div className="flex justify-between items-center gap-1">
           {COLORS.map((color) => (
             <button
